@@ -5,6 +5,7 @@ import Footer from "../Footer/Footer";
 import { Link } from "react-router-dom";
 import Services from "./Services";
 import { getSafeExternalImageUrl } from "../../utils/safeExternalUrl";
+import { loadInventory } from "../../utils/inventory";
 
 const Accueil = () => {
   const [showNavbar, setShowNavbar] = useState(true);
@@ -12,7 +13,7 @@ const Accueil = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [cars, setCars] = useState([]);
-  const [filters, setFilters] = useState({
+  const [filters] = useState({
     make: localStorage.getItem("make") || "",
     model: localStorage.getItem("model") || "",
     year: localStorage.getItem("year") || "",
@@ -49,18 +50,7 @@ const Accueil = () => {
 useEffect(() => {
   const fetchData = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_API_ROUTE}/api/database`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        }
-      });
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-
-      const result = await response.json();
+      const result = [...(await loadInventory())];
 
       const filteredCars = result.filter((car) => {
         return filters.make ? car.Make === filters.make : true;

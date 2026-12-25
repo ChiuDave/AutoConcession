@@ -4,9 +4,7 @@ import { sendEmail } from "./SendEmail"; // Import sendEmail function
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
-const ContacterModal = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
+const ContacterModalContent = ({ onClose }) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -189,5 +187,9 @@ const ContacterModal = ({ isOpen, onClose }) => {
     </div>
   );
 };
+
+// Mounted only while open, so the form starts empty each time
+const ContacterModal = ({ isOpen, onClose }) =>
+  isOpen ? <ContacterModalContent onClose={onClose} /> : null;
 
 export default ContacterModal;

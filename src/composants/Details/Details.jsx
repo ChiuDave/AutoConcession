@@ -4,6 +4,7 @@ import { FaArrowLeft } from "react-icons/fa"; // Import the back arrow icon
 import Navbar from '../Navbar/Navbar'; // Import Navbar
 import Footer from '../Footer/Footer'; // Import Footer
 import { getSafeExternalImageUrl } from "../../utils/safeExternalUrl";
+import { loadInventory } from "../../utils/inventory";
 
 const Details = () => {
   const { VIN } = useParams();
@@ -15,18 +16,8 @@ const Details = () => {
   useEffect(() => {
     const fetchCarDetails = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_API_ROUTE}/api/database/vin/${VIN}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "ngrok-skip-browser-warning": "true",
-          }
-        });
-        if (!response.ok) {
-          throw new Error("Failed to fetch car details");
-        }
-        const data = await response.json();
-        setCar(data);
+        const inventory = await loadInventory();
+        setCar(inventory.filter((vehicle) => vehicle.VIN === VIN));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -84,7 +75,7 @@ const Details = () => {
               className="w-64 h-40 object-cover rounded-lg shadow-md"
             />
             <div className="ml-6">
-              <p className="text-lg">Price: <span className="font-bold text-blue-600">${carData.BookValue || "N/A"}</span></p>
+              <p className="text-lg">Price: <span className="font-bold text-blue-600">${carData.SellingPrice || "N/A"}</span></p>
               <p className="text-lg">Year: {carData.Year || "N/A"}</p>
               <p className="text-lg">Miles: {carData.Miles || "N/A"} km</p>
             </div>
