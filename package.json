@@ -11,6 +11,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "inventory": "node scripts/build-inventory.mjs",
+    "emails": "node scripts/build-emails.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
