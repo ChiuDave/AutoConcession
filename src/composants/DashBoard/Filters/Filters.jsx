@@ -31,8 +31,9 @@ const Filters = ({ data, filters, setFilters }) => {
         { label: "Type de Carburant", name: "fuelType", options: [...new Set(data.map((car) => car.Fuel_Type))].sort(), default: "Tous types de carburant" },
       ].map(({ label, name, options, default: defaultOption }) => (
         <div key={name}>
-          <label className="font-semibold">{label}:</label>
+          <label htmlFor={`filter-${name}`} className="font-semibold">{label}:</label>
           <select
+            id={`filter-${name}`}
             name={name}
             value={filters[name]}
             onChange={handleChange}
@@ -48,8 +49,9 @@ const Filters = ({ data, filters, setFilters }) => {
         </div>
       ))}
       <div>
-        <label className="font-semibold">Kilométrage:</label>
+        <label htmlFor="filter-miles" className="font-semibold">Millage (miles):</label>
         <input
+          id="filter-miles"
           type="text"
           name="miles"
           placeholder="Enter mileage"
@@ -59,8 +61,9 @@ const Filters = ({ data, filters, setFilters }) => {
         />
       </div>
       <div>
-        <label className="font-semibold">VIN:</label>
+        <label htmlFor="filter-vin" className="font-semibold">VIN:</label>
         <input
+          id="filter-vin"
           type="text"
           name="vin"
           placeholder="Enter VIN"
@@ -70,8 +73,9 @@ const Filters = ({ data, filters, setFilters }) => {
         />
       </div>
       <div>
-        <label className="font-semibold">Prix Minimum:</label>
+        <label htmlFor="filter-minPrice" className="font-semibold">Prix Minimum:</label>
         <input
+          id="filter-minPrice"
           type="text"
           name="minPrice"
           placeholder="Prix Minimum"
@@ -81,8 +85,9 @@ const Filters = ({ data, filters, setFilters }) => {
         />
       </div>
       <div>
-        <label className="font-semibold">Prix Maximum:</label>
+        <label htmlFor="filter-maxPrice" className="font-semibold">Prix Maximum:</label>
         <input
+          id="filter-maxPrice"
           type="text"
           name="maxPrice"
           placeholder="Prix Maximum"
