@@ -29,6 +29,7 @@ For each change:
 2. Branch from an up-to-date `origin/dev`: `<type>/<issue number>-<short-name>`, for example `feat/80-mobile-menu`.
 3. Commit with a prefix (`feat:`, `fix:`, `chore:`...), push, and open the PR with `gh pr create --base dev`. Always pass `--base dev`, since `gh` targets `main` by default.
 4. Put `Closes #<issue>` in the PR description, once per issue. When the PR is merged into `dev`, `.github/workflows/close-issues.yml` closes those issues; GitHub itself only does this for `main`.
+5. After a merge into `dev`, `.github/workflows/delete-branch.yml` deletes the branch on GitHub; delete the local copy. Never delete `dev`, and leave GitHub's "Automatically delete head branches" setting off, since it would delete `dev` after a release.
 
 Merge a PR, or open the release PR from `dev` to `main`, only when the user asks. Use merge commits, not squash, so that `dev` and `main` keep a shared history.
 

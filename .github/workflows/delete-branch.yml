@@ -1,0 +1,46 @@
+name: Delete merged branch
+
+# Replaces GitHub's "Automatically delete head branches" setting, which would
+# also delete dev after a release pull request into main.
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - dev
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    name: Delete
+    # Merged, from this repository (not a fork), and never a long-lived branch
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(fromJSON('["dev", "main", "gh-pages"]'), github.head_ref)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete the branch of the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          MERGED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Other characters could change the meaning of the URLs below
+          case "$BRANCH" in
+            *[!A-Za-z0-9._/-]*) echo "::warning::Unusual branch name, kept"; exit 0 ;;
+          esac
+          # matching-refs also returns longer names, so keep the exact one
+          current=$(gh api "repos/$GH_REPO/git/matching-refs/heads/$BRANCH" \
+            --jq '.[] | select(.ref == "refs/heads/" + env.BRANCH) | .object.sha')
+          if [ -z "$current" ]; then
+            echo "$BRANCH is already deleted"
+          elif [ "$current" != "$MERGED_SHA" ]; then
+            echo "::warning::$BRANCH has commits added after the merge, kept"
+          else
+            gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH"
+            echo "$BRANCH deleted"
+          fi
