@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa"; // Import the back arrow icon
 import Navbar from '../Navbar/Navbar'; // Import Navbar
 import Footer from '../Footer/Footer'; // Import Footer
+import CarImage from "../CarImage";
+import { loadInventory } from "../../utils/inventory";
 
 const Details = () => {
   const { VIN } = useParams();
-  const navigate = useNavigate();
   const [car, setCar] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -14,18 +15,8 @@ const Details = () => {
   useEffect(() => {
     const fetchCarDetails = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_API_ROUTE}/api/database/vin/${VIN}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "ngrok-skip-browser-warning": "true",
-          }
-        });
-        if (!response.ok) {
-          throw new Error("Failed to fetch car details");
-        }
-        const data = await response.json();
-        setCar(data);
+        const inventory = await loadInventory();
+        setCar(inventory.filter((vehicle) => vehicle.VIN === VIN));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -71,21 +62,24 @@ const Details = () => {
       <div className="pt-20 px-6 flex flex-col items-center">
         {/* Hero Section */}
         <div className="bg-gray-800 text-white p-8 rounded-lg shadow-lg mb-4 w-full max-w-6xl">
-        <FaArrowLeft
-          onClick={() => navigate('/dashboard')}
-          className="mb-6 text-2xl text-blue-500 cursor-pointer hover:text-blue-600"
-        />
+          <Link
+            to="/dashboard"
+            aria-label="Retour aux voitures"
+            className="inline-block mb-6 text-2xl text-blue-500 hover:text-blue-600"
+          >
+            <FaArrowLeft />
+          </Link>
           <h1 className="text-4xl font-bold">{carData.Make} {carData.Model}</h1>
           <div className="flex items-center mt-4">
-            <img
-              src={carData.Image_Link || `https://source.unsplash.com/500x300/?car&${VIN}`}
+            <CarImage
+              src={carData.Image_Link}
               alt={`Car ${VIN}`}
               className="w-64 h-40 object-cover rounded-lg shadow-md"
             />
             <div className="ml-6">
-              <p className="text-lg">Price: <span className="font-bold text-blue-600">${carData.BookValue || "N/A"}</span></p>
+              <p className="text-lg">Price: <span className="font-bold text-blue-600">${carData.SellingPrice || "N/A"}</span></p>
               <p className="text-lg">Year: {carData.Year || "N/A"}</p>
-              <p className="text-lg">Miles: {carData.Miles || "N/A"} km</p>
+              <p className="text-lg">Miles: {carData.Miles ?? "N/A"}</p>
             </div>
           </div>
         </div>

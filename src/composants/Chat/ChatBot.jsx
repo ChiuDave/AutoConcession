@@ -1,5 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getSafeExternalImageUrl } from "../../utils/safeExternalUrl";
+
+const API_URL = (import.meta.env.VITE_BACKEND_API_ROUTE || "").replace(/\/+$/, "");
+const REQUEST_TIMEOUT_MS = 90_000; // a free host can take about a minute to wake up
+const HISTORY_LENGTH = 6;
+const UNAVAILABLE_MESSAGE =
+    "Désolé, le chatbot est indisponible pour le moment. Réessayez plus tard ou écrivez-nous depuis la page Contact.";
 
 const ChatBot = () => {
     const [messages, setMessages] = useState([]);
@@ -10,6 +17,14 @@ const ChatBot = () => {
     const sendMessage = async () => {
         if (!input.trim()) return;
 
+        const history = messages
+            .filter((msg) => msg.type !== "car" && !msg.isError)
+            .slice(-HISTORY_LENGTH)
+            .map((msg) => ({
+                role: msg.sender === "user" ? "user" : "assistant",
+                content: msg.text,
+            }));
+
         setMessages((prevMessages) => [
             ...prevMessages,
             { text: input, sender: "user" },
@@ -18,11 +33,14 @@ const ChatBot = () => {
         setLoading(true);
 
         try {
+            if (!API_URL) throw new Error("VITE_BACKEND_API_ROUTE is not configured");
+
             const response = await fetch(
-                `${import.meta.env.VITE_BACKEND_API_ROUTE}/api/chat`,
+                `${API_URL}/api/chat`,
                 {
                     method: "POST",
-                    body: JSON.stringify({ message: input }),
+                    body: JSON.stringify({ message: input, history }),
+                    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
                     headers: {
                         "Content-Type": "application/json",
                     },
@@ -57,6 +75,10 @@ const ChatBot = () => {
         } catch (error) {
             console.error("Error:", error.message);
             setLoading(false);
+            setMessages((prevMessages) => [
+                ...prevMessages,
+                { text: UNAVAILABLE_MESSAGE, sender: "bot", isError: true },
+            ]);
         }
     };
 
@@ -72,8 +94,8 @@ const ChatBot = () => {
                         {msg.type === "car" ? (
                             <div className="p-3 bg-white shadow rounded-lg max-w-xs">
                                 <p className="font-bold">{msg.make} {msg.model}</p>
-                                {msg.image_link && (
-                                    <img src={msg.image_link} alt={`${msg.make} ${msg.model}`} className="w-full h-auto rounded-lg my-2" />
+                                {msg.image_link && getSafeExternalImageUrl(msg.image_link) && (
+                                    <img src={getSafeExternalImageUrl(msg.image_link)} alt={`${msg.make} ${msg.model}`} className="w-full h-auto rounded-lg my-2" />
                                 )}
                                 <button
                                     onClick={() => navigate(`/details/${msg.vin}`)}
@@ -86,7 +108,7 @@ const ChatBot = () => {
                             // Render text message
                             <div className={`px-4 py-2 rounded-lg max-w-[80%] break-words 
                                 ${msg.sender === "user" ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
-                                <span dangerouslySetInnerHTML={{ __html: msg.text }} />
+                                <span>{msg.text}</span>
                             </div>
                         )}
                     </div>

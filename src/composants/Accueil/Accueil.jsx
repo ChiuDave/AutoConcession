@@ -4,6 +4,8 @@ import ContacterModal from "../ContacterModal";
 import Footer from "../Footer/Footer";
 import { Link } from "react-router-dom";
 import Services from "./Services";
+import CarImage from "../CarImage";
+import { loadInventory } from "../../utils/inventory";
 
 const Accueil = () => {
   const [showNavbar, setShowNavbar] = useState(true);
@@ -11,9 +13,9 @@ const Accueil = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [cars, setCars] = useState([]);
-  const [filters, setFilters] = useState({
+  const [filters] = useState({
     make: localStorage.getItem("make") || "",
-    model: localStorage.getItem("model") || "",
+    model: localStorage.getItem("name") || "",
     year: localStorage.getItem("year") || "",
     exteriorColor: localStorage.getItem("exteriorColor") || "",
     interiorColor: localStorage.getItem("interiorColor") || "",
@@ -48,21 +50,10 @@ const Accueil = () => {
 useEffect(() => {
   const fetchData = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_API_ROUTE}/api/database`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
-        }
-      });
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-
-      const result = await response.json();
+      const result = [...(await loadInventory())];
 
       const filteredCars = result.filter((car) => {
-        return filters.make ? car.Make === filters.make : true;
+        return (!filters.make || car.Make === filters.make) && (!filters.model || car.ModelFamily === filters.model);
       });
 
       const shuffledFilteredCars = filteredCars.sort(() => 0.5 - Math.random());
@@ -126,8 +117,8 @@ useEffect(() => {
             <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
               {cars.map((car) => (
                 <div key={car.VIN} className="bg-white p-6 rounded-2xl shadow-lg flex flex-col items-center">
-                  <img
-                    src={car.Image_Link || `https://source.unsplash.com/300x200/?car&sig=${car.VIN}`}
+                  <CarImage
+                    src={car.Image_Link}
                     alt={`${car.Make} ${car.Model}`}
                     className="rounded-lg mb-4 w-full"
                   />

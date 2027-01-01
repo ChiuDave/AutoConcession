@@ -1,9 +1,11 @@
-import { useState } from "react";
+/* eslint-disable react/prop-types */
+import { useId, useState } from "react";
 import { sendEmail } from "../SendEmail"; // Ensure sendEmail function exists
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
-const ContacterForm = () => {
+const ContacterForm = ({ onSuccess }) => {
+  const formId = useId();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -63,6 +65,7 @@ const ContacterForm = () => {
     if (success) {
       toast.success("Message envoyé avec succès !");
       setFormData({ name: "", email: "", phone: "", message: "", preferredContact: "email" }); // Reset form
+      onSuccess?.();
     } else {
       toast.error("Une erreur est survenue lors de l'envoi de votre message.");
     }
@@ -76,8 +79,9 @@ const ContacterForm = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Name Field */}
         <div>
-          <label className="block text-gray-700 font-semibold">Nom:</label>
+          <label htmlFor={`${formId}-name`} className="block text-gray-700 font-semibold">Nom:</label>
           <input
+            id={`${formId}-name`}
             type="text"
             name="name"
             value={formData.name}
@@ -90,8 +94,9 @@ const ContacterForm = () => {
 
         {/* Phone Field */}
         <div>
-          <label className="block text-gray-700 font-semibold">Téléphone:</label>
+          <label htmlFor={`${formId}-phone`} className="block text-gray-700 font-semibold">Téléphone:</label>
           <input
+            id={`${formId}-phone`}
             type="tel"
             name="phone"
             value={formData.phone}
@@ -104,8 +109,9 @@ const ContacterForm = () => {
 
         {/* Email Field */}
         <div>
-          <label className="block text-gray-700 font-semibold">Email:</label>
+          <label htmlFor={`${formId}-email`} className="block text-gray-700 font-semibold">Email:</label>
           <input
+            id={`${formId}-email`}
             type="email"
             name="email"
             value={formData.email}
@@ -149,8 +155,9 @@ const ContacterForm = () => {
 
         {/* Message Field */}
         <div>
-          <label className="block text-gray-700 font-semibold">Message:</label>
+          <label htmlFor={`${formId}-message`} className="block text-gray-700 font-semibold">Message:</label>
           <textarea
+            id={`${formId}-message`}
             name="message"
             value={formData.message}
             onChange={handleChange}
