@@ -53,7 +53,7 @@ useEffect(() => {
       const result = [...(await loadInventory())];
 
       const filteredCars = result.filter((car) => {
-        return (!filters.make || car.Make === filters.make) && (!filters.model || car.Model === filters.model);
+        return (!filters.make || car.Make === filters.make) && (!filters.model || car.ModelFamily === filters.model);
       });
 
       const shuffledFilteredCars = filteredCars.sort(() => 0.5 - Math.random());

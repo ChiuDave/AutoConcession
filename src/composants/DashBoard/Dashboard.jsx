@@ -41,10 +41,8 @@ const Dashboard = () => {
     let filtered = data;
 
     if (filters.vin) filtered = filtered.filter((car) => car.VIN === filters.vin);
-    if (filters.name && filters.name !== "All Models") 
-      filtered = filtered.filter((car) => car.Model.toLowerCase().includes(filters.name.toLowerCase()));
-    if (filters.make && filters.make !== "All Brands") 
-      filtered = filtered.filter((car) => car.Make.toLowerCase().includes(filters.make.toLowerCase()));
+    if (filters.name) filtered = filtered.filter((car) => car.ModelFamily === filters.name);
+    if (filters.make) filtered = filtered.filter((car) => car.Make === filters.make);
     if (filters.year) filtered = filtered.filter((car) => car.Year === parseInt(filters.year));
     if (filters.miles) filtered = [...filtered].sort((a, b) => Math.abs(a.Miles - filters.miles) - Math.abs(b.Miles - filters.miles));
 
