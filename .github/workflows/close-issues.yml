@@ -25,13 +25,26 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          issues=$(printf '%s' "$PR_BODY" \
+          # Skip code blocks and `inline code`: they hold examples, not links
+          issues=$(printf '%s\n' "$PR_BODY" \
+            | awk '/^ *```/ { code = !code; next } !code' \
+            | sed 's/`[^`]*`//g' \
             | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' \
             | grep -oE '[0-9]+$' | sort -un || true)
           if [ -z "$issues" ]; then
             echo "No linked issue"
             exit 0
           fi
+          failed=0
           for issue in $issues; do
-            gh issue close "$issue" --comment "Fermé par la PR #$PR_NUMBER, fusionnée dans dev."
+            # Pull requests share their numbering with issues
+            if ! is_pr=$(gh api "repos/$GH_REPO/issues/$issue" --jq 'has("pull_request")'); then
+              echo "::error::Issue #$issue could not be read"
+              failed=1
+            elif [ "$is_pr" = true ]; then
+              echo "::warning::#$issue is a pull request, skipped"
+            elif ! gh issue close "$issue" --comment "Fermé par la PR #$PR_NUMBER, fusionnée dans dev."; then
+              failed=1
+            fi
           done
+          exit $failed
